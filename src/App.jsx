@@ -1,12 +1,12 @@
 import { useState, useEffect, useCallback } from 'react'
 import Header from './components/Header'
+import NavTabs from './components/NavTabs'
 import Onboarding from './components/Onboarding'
-import Hero from './components/Hero'
-import About from './components/About'
-import RiskBadge from './components/RiskBadge'
-import HeatBadge from './components/HeatBadge'
-import AdvisoryCard from './components/AdvisoryCard'
-import CommunityReports from './components/CommunityReports'
+import Dashboard from './pages/Dashboard'
+import Insights from './pages/Insights'
+import Activity from './pages/Activity'
+import Settings from './pages/Settings'
+import About from './pages/About'
 import Footer from './components/Footer'
 import { classifyAqi, classifyHeat } from './constants'
 
@@ -16,6 +16,7 @@ export default function App() {
   const [profile, setProfile] = useState(() => {
     try { return JSON.parse(localStorage.getItem(PROFILE_KEY)) } catch { return null }
   })
+  const [page, setPage] = useState('dashboard')
 
   const [aqi, setAqi] = useState(null)
   const [aqiLoading, setAqiLoading] = useState(false)
@@ -35,7 +36,6 @@ export default function App() {
     setAdvisory(null); setAdvisoryError(null)
     setAqiLoading(true); setWeatherLoading(true)
 
-    // Fetch AQI and weather in parallel — independent data sources.
     const [aqiResult, weatherResult] = await Promise.allSettled([
       fetch(`/api/aqi?city=${encodeURIComponent(p.city)}`).then(r => r.json().then(d => ({ ok: r.ok, d }))),
       fetch(`/api/weather?city=${encodeURIComponent(p.city)}`).then(r => r.json().then(d => ({ ok: r.ok, d }))),
@@ -59,7 +59,6 @@ export default function App() {
       setWeatherError(weatherResult.value?.d?.error || 'Could not load weather data.')
     }
 
-    // Only ask the AI once we have at least one real data source.
     if (aqiValue == null && !weatherData) return
 
     setAdvisoryLoading(true)
@@ -100,40 +99,46 @@ export default function App() {
     setProfile(p)
   }
 
-  function handleChangeSettings() {
-    setProfile(null)
+  function handleSettingsSave(p) {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(p))
+    setProfile(p)
+    setPage('dashboard')
   }
 
-  const dateLabel = new Date().toLocaleDateString('en-US', {
-    weekday: 'long', month: 'long', day: 'numeric',
-  })
+  function handleChangeSettings() {
+    setPage('settings')
+  }
+
+  if (!profile) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Header hasProfile={false} />
+        <main className="flex-1">
+          <Onboarding onComplete={handleOnboardingComplete} />
+        </main>
+        <Footer />
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Header onChangeSettings={handleChangeSettings} hasProfile={!!profile} />
+      <Header onChangeSettings={handleChangeSettings} hasProfile={true} />
+      <NavTabs current={page} onChange={setPage} />
 
       <main className="flex-1">
-        {!profile ? (
-          <Onboarding onComplete={handleOnboardingComplete} />
-        ) : (
-          <div className="max-w-3xl mx-auto px-5 py-8 space-y-5 animate-fadeUp">
-            <Hero city={profile.city} dateLabel={dateLabel} />
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <RiskBadge aqi={aqi} loading={aqiLoading} error={aqiError} />
-              <HeatBadge
-                tempC={weather?.tempC}
-                feelsLikeC={weather?.feelsLikeC}
-                loading={weatherLoading}
-                error={weatherError}
-              />
-            </div>
-
-            <AdvisoryCard advisory={advisory} loading={advisoryLoading} error={advisoryError} profile={profile} />
-            <CommunityReports city={profile.city} />
-            <About />
-          </div>
+        {page === 'dashboard' && (
+          <Dashboard
+            profile={profile}
+            aqi={aqi} aqiLoading={aqiLoading} aqiError={aqiError}
+            weather={weather} weatherLoading={weatherLoading} weatherError={weatherError}
+            advisory={advisory} advisoryLoading={advisoryLoading} advisoryError={advisoryError}
+          />
         )}
+        {page === 'insights' && <Insights />}
+        {page === 'activity' && <Activity currentCity={profile.city} />}
+        {page === 'settings' && <Settings profile={profile} onSave={handleSettingsSave} />}
+        {page === 'about' && <About />}
       </main>
 
       <Footer />

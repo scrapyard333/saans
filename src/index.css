@@ -28,3 +28,11 @@ h1, h2, h3, .font-display {
     transition-duration: 0.001ms !important;
   }
 }
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
