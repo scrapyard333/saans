@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { QUICK_CITIES, ROLES, LOCATIONS } from '../constants'
 import IconFor from '../components/IconFor'
+import LocateButton from '../components/LocateButton'
 import { Check } from 'lucide-react'
 
 function ChipGroup({ options, value, onChange, otherValue, onOtherChange }) {
@@ -68,7 +69,10 @@ export default function Settings({ profile, onSave }) {
 
       <div className="space-y-7 bg-white rounded-2xl border border-ink/5 shadow-sm p-6">
         <div>
-          <label className="block text-sm font-semibold text-ink mb-2">Your city</label>
+          <div className="flex items-center justify-between mb-2">
+            <label className="block text-sm font-semibold text-ink">Your city</label>
+            <LocateButton onDetected={setCity} />
+          </div>
           <input
             type="text"
             value={city}

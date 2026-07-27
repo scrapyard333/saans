@@ -1,6 +1,8 @@
 export const QUICK_CITIES = [
-  'Karachi', 'Lahore', 'Islamabad', 'Multan',
-  'Peshawar', 'Quetta', 'Faisalabad', 'Rawalpindi',
+  'Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Faisalabad',
+  'Multan', 'Peshawar', 'Quetta', 'Hyderabad', 'Sialkot',
+  'Gujranwala', 'Sukkur', 'Bahawalpur', 'Sargodha', 'Mardan',
+  'Abbottabad', 'Gilgit', 'Skardu', 'Muzaffarabad', 'Sheikhupura',
 ]
 
 export const ROLES = [

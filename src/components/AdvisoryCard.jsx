@@ -1,7 +1,47 @@
-import { AlertTriangle } from 'lucide-react'
+import { useState } from 'react'
+import { AlertTriangle, Volume2, Square, Share2 } from 'lucide-react'
 import IconFor from './IconFor'
 
+function buildSpeechText(advisory) {
+  const lines = [advisory.seasonNote, advisory.combinedRiskNote, ...(advisory.recommendations || []).map(r => r.text)]
+  return lines.filter(Boolean).join('. ')
+}
+
+function buildShareText(advisory, profile) {
+  const lines = [
+    `Saans advisory for ${profile?.roleLabel} at ${profile?.locationLabel}:`,
+    advisory.seasonNote,
+    advisory.combinedRiskNote,
+    ...(advisory.recommendations || []).map(r => `• ${r.text}`),
+  ]
+  return lines.filter(Boolean).join('\n')
+}
+
 export default function AdvisoryCard({ advisory, loading, error, profile }) {
+  const [speaking, setSpeaking] = useState(false)
+
+  function handleSpeak() {
+    if (!advisory || typeof window === 'undefined' || !window.speechSynthesis) return
+    if (speaking) {
+      window.speechSynthesis.cancel()
+      setSpeaking(false)
+      return
+    }
+    const utterance = new SpeechSynthesisUtterance(buildSpeechText(advisory))
+    utterance.rate = 0.95
+    utterance.onend = () => setSpeaking(false)
+    utterance.onerror = () => setSpeaking(false)
+    window.speechSynthesis.speak(utterance)
+    setSpeaking(true)
+  }
+
+  function handleShare() {
+    if (!advisory) return
+    const text = buildShareText(advisory, profile)
+    const url = `https://wa.me/?text=${encodeURIComponent(text)}`
+    window.open(url, '_blank', 'noopener,noreferrer')
+  }
+
   if (loading) {
     return (
       <div className="rounded-2xl bg-white border border-ink/5 shadow-sm p-6 animate-pulse space-y-3">
@@ -47,7 +87,7 @@ export default function AdvisoryCard({ advisory, loading, error, profile }) {
         </div>
       )}
 
-      <ul className="space-y-3.5">
+      <ul className="space-y-3.5 mb-5">
         {advisory.recommendations?.map((rec, i) => (
           <li key={i} className="flex items-start gap-3">
             <span className="w-8 h-8 rounded-full bg-teal-light flex items-center justify-center shrink-0">
@@ -57,6 +97,23 @@ export default function AdvisoryCard({ advisory, loading, error, profile }) {
           </li>
         ))}
       </ul>
+
+      <div className="flex gap-2 pt-3 border-t border-ink/5">
+        <button
+          onClick={handleSpeak}
+          className="flex items-center gap-1.5 text-xs font-semibold text-teal-dark bg-teal-light hover:bg-teal/20 transition-colors px-3 py-2 rounded-full"
+        >
+          {speaking ? <Square className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+          {speaking ? 'Stop' : 'Listen'}
+        </button>
+        <button
+          onClick={handleShare}
+          className="flex items-center gap-1.5 text-xs font-semibold text-teal-dark bg-teal-light hover:bg-teal/20 transition-colors px-3 py-2 rounded-full"
+        >
+          <Share2 className="w-3.5 h-3.5" />
+          Share
+        </button>
+      </div>
     </div>
   )
 }

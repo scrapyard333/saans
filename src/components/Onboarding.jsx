@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { QUICK_CITIES, ROLES, LOCATIONS } from '../constants'
 import IconFor from './IconFor'
+import LocateButton from './LocateButton'
 
 function ChipGroup({ options, value, onChange, otherValue, onOtherChange }) {
   const isOtherSelected = value === 'other'
@@ -75,7 +76,10 @@ export default function Onboarding({ onComplete, initial }) {
 
       <div className="space-y-7 bg-white rounded-2xl border border-ink/5 shadow-sm p-6">
         <div>
-          <label className="block text-sm font-semibold text-ink mb-2">Your city</label>
+          <div className="flex items-center justify-between mb-2">
+            <label className="block text-sm font-semibold text-ink">Your city</label>
+            <LocateButton onDetected={(c) => { setCity(c); setCityInput(c) }} />
+          </div>
           <input
             type="text"
             placeholder="Type any city in Pakistan..."
