@@ -1,219 +1,366 @@
-# 🌬️ SAANS — Complete Project Handoff
+# 🌬️ SAANS – AI-Powered Air Quality & Weather Safety Assistant
 
-## PROJECT IDENTITY
-**Project Name:** Saans (سانس — "breath")
-**Type:** AI-powered Progressive Web App
-**Concept:** A personalized weather and air-quality safety assistant for Pakistan. Combines live AQI and temperature data with AI reasoning to tell each user — based on who they are and where they currently are — exactly what to do, across all four seasons.
-**Live App:** [paste your deployed Vercel URL here]
-**GitHub:** [paste your repo URL here]
-**Student:** [your name] ([your roll number])
+## 📌 Overview
 
-## THE PROBLEM & WHO IT'S FOR
-Existing air quality and weather apps in Pakistan show raw numbers — an AQI value, a temperature — and stop there. But a "Moderate" AQI or a "38°C" reading means something very different for a student walking to school than for a doctor in a crowded hospital ward, an elderly patient at home, or a vendor working outdoors all day. Saans is the first tool that reasons across **live conditions + season + role + location** at once, and answers one question directly: *what should I actually do, right now?*
+**SAANS** is an AI-powered Progressive Web Application (PWA) designed to help people in Pakistan make safer daily decisions based on **live Air Quality Index (AQI)**, **weather conditions**, and **personal context**.
 
-**Who it's for:** students, office professionals, business owners, doctors/healthcare workers, patients or vulnerable individuals, and outdoor workers, in any city across Pakistan, year-round — not just during smog season.
+Unlike traditional weather applications that simply display numbers, SAANS analyzes environmental conditions together with the user's role and current location to provide personalized AI-generated safety recommendations.
 
-## TECH STACK
-**Frontend:**
-- React 18 + Vite
-- Tailwind CSS (custom design tokens — see Theme below)
-- lucide-react (icon system — no emojis anywhere in the UI)
+---
 
-**Backend (serverless):**
-- Vercel Serverless Functions (`/api/aqi.js`, `/api/weather.js`, `/api/advisory.js`)
-- All API keys live only on the server; the browser never sees them
+# 🚨 Problem Statement
 
-**External APIs:**
-- WAQI (World Air Quality Index) — live AQI data
-- OpenWeatherMap — live temperature / feels-like data
-- Google Gemini API (`gemini-flash-latest (Google's auto-updating alias)`) — the AI reasoning feature
+Pakistan experiences extreme heat waves, poor air quality, and seasonal smog. Most weather applications only show AQI or temperature values without explaining what users should actually do.
 
-**Hosting & Version Control:**
-- Vercel (deployment)
-- GitHub (public repository)
+For example:
 
-## PROJECT STRUCTURE
+- Should a student play outside?
+- Should an elderly patient go for a walk?
+- Is it safe for outdoor workers today?
+- Should someone with asthma wear a mask?
+
+SAANS solves this problem by converting environmental data into simple, personalized, AI-powered guidance.
+
+---
+
+# 👥 Target Users
+
+- Students
+- Teachers
+- Office Professionals
+- Business Owners
+- Healthcare Workers
+- Patients
+- Elderly Individuals
+- Outdoor Workers
+- General Public of Pakistan
+
+---
+
+# 🌐 Live Application
+
+**Live URL**
+
 ```
-saans/
-├── api/
-│   ├── aqi.js          ← live AQI proxy (WAQI)
-│   ├── weather.js       ← live temperature proxy (OpenWeatherMap)
-│   └── advisory.js      ← AI advisory generator (Gemini)
-├── src/
-│   ├── components/
-│   │   ├── Header.jsx
-│   │   ├── NavTabs.jsx          ← 5-tab navigation bar
-│   │   ├── Onboarding.jsx
-│   │   ├── Hero.jsx
-│   │   ├── RiskBadge.jsx        ← AQI badge
-│   │   ├── HeatBadge.jsx        ← temperature/heat badge
-│   │   ├── AdvisoryCard.jsx     ← AI-generated recommendations
-│   │   ├── CommunityReports.jsx ← local notes feature
-│   │   ├── IconFor.jsx          ← shared icon renderer
-│   │   ├── EmergencyBanner.jsx     ← Pakistan emergency helplines, shown in severe conditions
-│   ├── LocateButton.jsx        ← geolocation + reverse-geocoding
-│   ├── QuickCheck.jsx          ← one-off location lookup
-│   └── Footer.jsx
-│   ├── pages/
-│   │   ├── Dashboard.jsx  ← today's AQI, heat, and AI advisory
-│   │   ├── Insights.jsx   ← educational AQI/heat scale explainer
-│   │   ├── Activity.jsx   ← all logged notes across every city checked
-│   │   ├── Settings.jsx   ← edit city/role/location anytime
-│   │   └── About.jsx      ← the full project story
-│   ├── constants.js     ← cities, roles, locations, risk classification logic
-│   ├── App.jsx           ← page routing, state, data fetching
-│   ├── main.jsx
-│   └── index.css
-├── index.html
-├── package.json
-├── tailwind.config.js
-├── vercel.json
-└── .env.example
+https://saans.vercel.app
 ```
 
-## THEME
-```js
-// tailwind.config.js — design tokens
-ink:        '#0B2027'   // headings, primary text
-teal:       '#0F766E'   // brand primary — buttons, active states, good-risk
-teal-dark:  '#0B5A54'
-teal-light: '#E6F3F1'   // backgrounds for calm/positive states
-sand:       '#FAF9F6'   // app background
-amber:      '#F59E0B'   // moderate-risk indicators only
-danger:     '#DC2626'   // high-risk indicators only
-sage:       '#A7D7C5'   // accent, hero signature line
+---
+
+# 💻 GitHub Repository
+
 ```
-Fonts: **Sora** (display/headings), **Inter** (body). Icons: **lucide-react** exclusively — no emoji is used anywhere in the interface, including in AI-generated content (the AI is constrained to a fixed icon-name list).
+https://github.com/scrapyard333/saans
+```
 
-## FEATURES
+---
 
-**Navigation:**
-- ✅ 5-tab structure: Today (dashboard), Insights, Activity, Settings, About
-- ✅ Persistent header + tab bar, consistent across every page
+# ✨ Features
 
+## User Personalization
 
-**Onboarding:**
-- ✅ Free-text city input (any city in Pakistan) with fast-select chips for major cities
-- ✅ Role selection (Student / Office Professional / Business Owner / Doctor / Patient / Outdoor Worker / Other with free text)
-- ✅ Location selection (Home / Office / School / Hospital / Market / Playground / Other with free text)
-- ✅ Selections persist locally — no login required
+- User onboarding
+- Select city
+- Role selection
+- Current location selection
+- Save preferences locally
 
-**Live Data:**
-- ✅ Real-time AQI fetched per city (WAQI)
-- ✅ Real-time temperature + feels-like fetched per city (OpenWeatherMap)
-- ✅ Color-coded risk badges (green/amber/red) for both
+---
 
-**AI Feature (Gemini):**
-- ✅ Reasons across AQI + heat + season + role + location simultaneously
-- ✅ Flags combined risk when both heat and air quality are elevated together
-- ✅ Returns 3–4 tailored recommendations, each with a real icon (not emoji)
-- ✅ Full system prompt below
+## Live Environmental Data
 
-**Secondary feature:**
-- ✅ Local notes — users can log quick observations about conditions in their area (stored per-device)
+- Live Air Quality Index (AQI)
+- Live Weather
+- Temperature
+- Feels Like Temperature
+- AQI Risk Classification
+- Heat Risk Classification
 
-**Polish:**
-- ✅ Fully responsive, mobile-first
-- ✅ Loading skeletons and friendly error states throughout
-- ✅ Distinctive hero section with a signature "breath wave" graphic
+---
 
-## THE AI FEATURE — FULL SYSTEM PROMPT
+## AI Safety Advisor
+
+The application uses Google's Gemini AI to generate personalized safety advice using:
+
+- AQI
+- Temperature
+- Current Season
+- User Role
+- Current Location
+
+The AI explains environmental risks and recommends actions specific to each user.
+
+---
+
+## Location Features
+
+- Current Location Detection
+- Search any Pakistani city
+- Quick City Selection
+- One-time City Check
+
+---
+
+## Community Features
+
+- Local Notes
+- Activity History
+- Delete Notes
+- Clear Activity
+
+---
+
+## Emergency Features
+
+During dangerous environmental conditions the application automatically displays:
+
+- Rescue 1122
+- Edhi 115
+- Al-Khidmat Helpline
+
+---
+
+## Accessibility
+
+- Voice Read-Aloud
+- WhatsApp Sharing
+- Mobile Responsive
+- Progressive Web App (Installable)
+
+---
+
+# 🤖 AI Feature
+
+SAANS uses **Google Gemini Flash** to generate personalized environmental safety recommendations.
+
+Instead of only reporting weather values, the AI reasons about:
+
+- Current AQI
+- Temperature
+- Heat Stress
+- Pakistani Seasons
+- User Role
+- Current Location
+
+The AI then generates practical recommendations suitable for that specific user.
+
+---
+
+# 📝 AI System Prompt
 
 ```
 You are Saans, a personalized weather and air-quality safety assistant for people in Pakistan.
 
-You will receive: current_date, city, aqi (reading and category), tempC, feelsLikeC,
-heat_category, user_role, and current_location_type.
+You will receive:
+current_date,
+city,
+aqi,
+temperature,
+feelsLikeTemperature,
+heatCategory,
+userRole,
+currentLocation.
 
-Your job:
-1. Infer the current season in Pakistan from the date (Dec-Feb winter, Mar-Apr spring,
-   May-Aug summer, Sep-Nov autumn), and adjust your read of it using the actual
-   temperature if conditions are unusual for that time of year.
-2. Consider BOTH risks together: air quality and heat. If both are elevated at once,
-   say so plainly, since combined heat and pollution stress is more dangerous than
-   either alone.
-3. Give 3-4 specific, actionable recommendations tailored to BOTH the user's role
-   and their current location type.
-4. Keep tone calm, warm, and practical — this is safety guidance, not a medical
-   diagnosis. For patients or vulnerable users, add a gentle note to consult a
-   doctor if symptoms are serious.
-5. Never invent data not provided to you.
-6. For each recommendation, choose the single most fitting icon name from a fixed
-   allowed list (Wind, Droplets, Sun, CloudRain, ThermometerSun, Snowflake,
-   ShieldCheck, Stethoscope, Home, School, Clock, AlertTriangle, Glasses, Users,
-   HeartPulse, Umbrella, Activity).
+Your responsibilities:
 
-Respond ONLY with valid JSON: { seasonNote, combinedRiskNote, recommendations: [{icon, text}] }
+• Determine Pakistan's current season.
+• Analyze both AQI and heat together.
+• Explain combined environmental risks.
+• Generate 3–4 personalized recommendations.
+• Tailor advice according to the user's role and current location.
+• Use a calm, practical tone.
+• Never invent data.
+• Return only valid JSON.
 ```
 
-## HOW TO RUN LOCALLY
+---
 
-### Prerequisites
-- Node.js v18+
-- Free API keys:
-  - WAQI token: https://aqicn.org/data-platform/token/
-  - Gemini key: https://aistudio.google.com/apikey
-  - OpenWeatherMap key: https://openweathermap.org/api
+# 🛠 Technologies Used
 
-### Setup
+## Frontend
+
+- React 18
+- Vite
+- Tailwind CSS
+- Lucide React
+
+---
+
+## Backend
+
+- Vercel Serverless Functions
+
+---
+
+## APIs
+
+- Google Gemini API
+- OpenWeatherMap API
+- World Air Quality Index (WAQI)
+
+---
+
+## Development Tools
+
+- Visual Studio Code
+- Git
+- GitHub
+- Vercel
+- Node.js
+- npm
+
+---
+
+# 📁 Project Structure
+
+```
+saans/
+
+├── api/
+│   ├── advisory.js
+│   ├── aqi.js
+│   └── weather.js
+│
+├── src/
+│   ├── components/
+│   ├── pages/
+│   ├── App.jsx
+│   ├── constants.js
+│   └── main.jsx
+│
+├── public/
+├── package.json
+├── tailwind.config.js
+├── vercel.json
+└── README.md
+```
+
+---
+
+# 📸 Screenshots
+
+## 1. User Onboarding
+<img width="759" height="625" alt="image" src="https://github.com/user-attachments/assets/3766e98f-12d1-4dd0-96fd-c9118f03d24a" />
+<img width="779" height="619" alt="image" src="https://github.com/user-attachments/assets/0537405f-4711-4985-83a9-6794fc2803d2" />
+<img width="782" height="619" alt="image" src="https://github.com/user-attachments/assets/a0a2a334-24a3-487b-9fa3-8e7c87c30726" />
+<img width="785" height="616" alt="image" src="https://github.com/user-attachments/assets/fa9f7db3-e7fe-4f13-8546-627490d21a3d" />
+
+---
+
+## 2. Dashboard
+
+<img width="818" height="628" alt="image" src="https://github.com/user-attachments/assets/c135d32d-55f2-49b8-8d05-ca942d531977" />
+<img width="790" height="605" alt="image" src="https://github.com/user-attachments/assets/e177b80d-070e-4ff0-a8bd-808dbe11b4ed" />
+<img width="790" height="627" alt="image" src="https://github.com/user-attachments/assets/d6dd0623-32f3-4420-85be-1348c2c67f86" />
+
+---
+
+## 3. AI Advisory
+<img width="796" height="631" alt="image" src="https://github.com/user-attachments/assets/fa5ba94a-3350-4040-9192-f15002723b76" />
+<img width="770" height="603" alt="image" src="https://github.com/user-attachments/assets/46234b2f-3860-4ea7-8c78-82315e640f34" />
+
+
+---
+
+## 4. Insights Page
+
+<img width="780" height="627" alt="image" src="https://github.com/user-attachments/assets/3c041ccd-e45e-4aab-8fa6-80a5d18fabf7" />
+<img width="774" height="629" alt="image" src="https://github.com/user-attachments/assets/61f6577d-c5f6-41d0-9e88-626895f4e960" />
+<img width="764" height="625" alt="image" src="https://github.com/user-attachments/assets/58575a56-ac44-415a-a6fa-ed67e52a76aa" />
+<img width="768" height="628" alt="image" src="https://github.com/user-attachments/assets/56317a4d-92e6-43be-9b0d-cb536f7394c5" />
+<img width="756" height="618" alt="image" src="https://github.com/user-attachments/assets/ef5780ef-985c-4acd-960b-d4a47a947b07" />
+<img width="761" height="629" alt="image" src="https://github.com/user-attachments/assets/0f92e8ff-f0d6-427a-9a6c-6f41e11b1013" />
+
+
+---
+
+## 5. Activity Page
+<img width="766" height="630" alt="image" src="https://github.com/user-attachments/assets/3889f720-ae23-401e-b4dc-d927754e01f5" />
+---
+
+# ⚙️ Installation
+
+Clone the repository
+
 ```bash
-git clone <your-repo-url>
+git clone YOUR_GITHUB_REPOSITORY_URL
+```
+
+Navigate to the project
+
+```bash
 cd saans
-npm install
-cp .env.example .env
-# then edit .env and paste your three real keys
 ```
 
-Because this app uses Vercel serverless functions, run it locally with:
+Install dependencies
+
 ```bash
-npm install -g vercel
+npm install
+```
+
+Create an environment file
+
+```env
+WAQI_API_TOKEN=
+
+OPENWEATHER_API_KEY=
+
+GEMINI_API_KEY=
+```
+
+Run locally
+
+```bash
 vercel dev
 ```
-This serves the frontend and all `/api` routes together at `http://localhost:3000`.
 
-### Deploying
-1. Push to a **public** GitHub repository
-2. Import the repo at vercel.com
-3. In **Settings → Environment Variables**, add: `WAQI_API_TOKEN`, `GEMINI_API_KEY`, `OPENWEATHER_API_KEY`
-4. Deploy, then test the live URL in an incognito window
+The application will start at
 
-## LATEST ADDITIONS
-- ✅ Emergency alert banner — automatically shows Pakistan emergency helplines (Rescue 1122, Edhi 115, Al-Khidmat 1030) when heat or air quality reaches dangerous levels
-- ✅ Voice read-aloud — the AI advisory can be read aloud on-device, no extra API, useful for elderly users or anyone who can't look at a screen right now
-- ✅ Share to WhatsApp — turns the personalized advisory into a message people actually forward to family
-- ✅ Installable as an app — Saans has a web manifest and icon, so it can be added to a phone's home screen like a native app
-
-## MAJOR UPGRADE — LOCATION, DEPTH & FLEXIBILITY
-- ✅ "Use my current location" — one-tap browser geolocation, reverse-geocoded to your nearest
-  city via OpenWeatherMap's geocoding API (no Google Maps dependency, no billing risk)
-- ✅ Expanded city list — 20 major Pakistani cities as quick-picks, plus free-text entry for any city
-- ✅ "Check another location" — a one-off lookup on the dashboard that fetches AQI, heat, and a
-  full AI advisory for any city, without altering your saved profile
-- ✅ Full regional Seasons guide — Winter, Spring, Summer, and Monsoon/Autumn broken down by
-  how they actually play out in Punjab, Karachi/coastal Sindh, KPK/Islamabad, and the northern
-  areas, plus how people in each region adapt
-- ✅ Activity tab rebuilt — manual refresh, delete individual notes, clear all notes per city,
-  and auto-refresh when the tab regains focus
-
-## ROADMAP (not yet built — noted honestly rather than rushed)
-- 24-hour outlook using forecast data, so the AI can suggest the best time window to go outside
-- Multi-city comparison view
-- Full Urdu-language interface toggle
-- Shared, cross-device community reports (currently per-device via localStorage)
-
-## SCREENSHOTS
-_(Add at least 3 before submitting — onboarding, dashboard with live AQI+heat+AI advisory, and the local notes section.)_
-
-## PROJECT STATUS
 ```
-UI Screens:          ████████████████ 100% ✅
-Onboarding:          ████████████████ 100% ✅
-Live AQI Data:        ████████████████ 100% ✅
-Live Weather Data:    ████████████████ 100% ✅
-AI Advisory:          ████████████████ 100% ✅
-Icon System:          ████████████████ 100% ✅ (no emojis)
-Responsiveness:       ████████████████ 100% ✅
-Local Notes Feature:  ████████████████ 100% ✅
-Deployment:           ░░░░░░░░░░░░░░░░   0% ⏳ (deploy before submission)
-Screenshots:          ░░░░░░░░░░░░░░░░   0% ⏳ (add before submission)
+http://localhost:3000
 ```
+
+---
+
+# 🌍 Deployment
+
+The application is deployed using **Vercel**.
+
+Environment Variables used:
+
+- WAQI_API_TOKEN
+- OPENWEATHER_API_KEY
+- GEMINI_API_KEY
+
+No API keys are stored inside the repository.
+
+---
+
+# 🚀 Future Improvements
+
+- Urdu Language Support
+- Multi-city Comparison
+- Weather Forecast
+- Push Notifications
+- User Accounts
+- Cloud-based Community Reports
+
+---
+
+# 👨‍💻 Developer
+
+**Kousar Abbas**
+
+BS Computer Science
+
+University of Education, Lahore
+
+Multan Campus
+
+Roll No: **BSF2205791**
+
+---
+
+# 📄 License
+
+This project was developed as an individual final project for academic purposes.
