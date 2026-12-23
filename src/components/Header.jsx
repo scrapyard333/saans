@@ -1,6 +1,7 @@
 import { Wind } from 'lucide-react'
 
-export default function Header({ onChangeSettings, hasProfile }) {
+import { t } from '../i18n'
+export default function Header({ onChangeSettings, hasProfile, lang = 'en', onLang }) {
   return (
     <header className="sticky top-0 z-20 bg-sand/90 backdrop-blur border-b border-ink/5">
       <div className="max-w-3xl mx-auto px-5 py-4 flex items-center justify-between">
@@ -14,14 +15,17 @@ export default function Header({ onChangeSettings, hasProfile }) {
           </div>
         </div>
 
+        <div className="flex items-center gap-2">
+          <button onClick={() => onLang?.(lang === 'en' ? 'ur' : 'en')} className="text-sm font-semibold text-teal-dark px-3 py-1.5 rounded-full border border-teal/30 hover:bg-teal-light" aria-label="Toggle language">{lang === 'en' ? 'اردو' : 'English'}</button>
         {hasProfile && (
           <button
             onClick={onChangeSettings}
             className="text-sm font-medium text-teal hover:text-teal-dark transition-colors px-3 py-1.5 rounded-full border border-teal/30 hover:bg-teal-light"
           >
-            Change details
+            {t(lang, 'changeDetails')}
           </button>
         )}
+        </div>
       </div>
     </header>
   )

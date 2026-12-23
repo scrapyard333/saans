@@ -7,16 +7,26 @@ import Insights from './pages/Insights'
 import Activity from './pages/Activity'
 import Settings from './pages/Settings'
 import About from './pages/About'
+import MapPage from './pages/MapPage'
+import AskPage from './pages/AskPage'
+import { fallbackAdvisory } from './constants'
 import Footer from './components/Footer'
 import { classifyAqi, classifyHeat } from './constants'
 
 const PROFILE_KEY = 'saans_profile'
+async function timedFetch(url, ms = 10000) {
+  const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), ms)
+  try { const r = await fetch(url, { signal: ctrl.signal }); return { ok: r.ok, d: await r.json() } }
+  finally { clearTimeout(timer) }
+}
 
 export default function App() {
   const [profile, setProfile] = useState(() => {
     try { return JSON.parse(localStorage.getItem(PROFILE_KEY)) } catch { return null }
   })
   const [page, setPage] = useState('dashboard')
+  const [lang, setLang] = useState(() => localStorage.getItem('saans_lang') || 'en')
+  const [stale, setStale] = useState(false)
 
   const [aqi, setAqi] = useState(null)
   const [aqiLoading, setAqiLoading] = useState(false)
@@ -37,8 +47,8 @@ export default function App() {
     setAqiLoading(true); setWeatherLoading(true)
 
     const [aqiResult, weatherResult] = await Promise.allSettled([
-      fetch(`/api/aqi?city=${encodeURIComponent(p.city)}`).then(r => r.json().then(d => ({ ok: r.ok, d }))),
-      fetch(`/api/weather?city=${encodeURIComponent(p.city)}`).then(r => r.json().then(d => ({ ok: r.ok, d }))),
+      timedFetch(`/api/aqi?city=${encodeURIComponent(p.city)}`),
+      timedFetch(`/api/weather?city=${encodeURIComponent(p.city)}`),
     ])
 
     setAqiLoading(false); setWeatherLoading(false)
@@ -59,19 +69,24 @@ export default function App() {
       setWeatherError(weatherResult.value?.d?.error || 'Could not load weather data.')
     }
 
-    if (aqiValue == null && !weatherData) return
+    if (aqiValue != null || weatherData) { try { localStorage.setItem('saans_last', JSON.stringify({ city: p.city, aqi: aqiValue, weather: weatherData, at: Date.now() })) } catch {} setStale(false) }
+    if (aqiValue == null && !weatherData) {
+      try { const last = JSON.parse(localStorage.getItem('saans_last')); if (last?.city === p.city) { setAqi(last.aqi); setWeather(last.weather); setStale(true); setAqiError(null); setWeatherError(null) } } catch {}
+      return
+    }
 
     setAdvisoryLoading(true)
     try {
       const { label: aqiCategory } = classifyAqi(aqiValue)
       const { label: heatCategory } = classifyHeat(weatherData?.feelsLikeC)
 
-      const res = await fetch('/api/advisory', {
+      const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 15000)
+      const res = await fetch('/api/advisory', { signal: ctrl.signal,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           city: p.city,
-          aqi: aqiValue ?? 0,
+          aqi: aqiValue,
           aqiCategory,
           tempC: weatherData?.tempC ?? null,
           feelsLikeC: weatherData?.feelsLikeC ?? null,
@@ -81,11 +96,12 @@ export default function App() {
           date: new Date().toDateString(),
         }),
       })
-      const data = await res.json()
+      const data = await res.json().finally(() => clearTimeout(timer))
       if (!res.ok) throw new Error(data.error || 'Failed to generate advisory.')
       setAdvisory(data)
-    } catch (err) {
-      setAdvisoryError(err.message)
+    } catch {
+      setAdvisory(fallbackAdvisory({ city: p.city, aqi: aqiValue, feelsLikeC: weatherData?.feelsLikeC, role: p.roleLabel, location: p.locationLabel }))
+      setAdvisoryError('Live AI was slow, so instant guidance is shown. Tap Retry for AI advice.')
     }
     setAdvisoryLoading(false)
   }, [])
@@ -105,6 +121,7 @@ export default function App() {
     setPage('dashboard')
   }
 
+  function changeLang(l) { setLang(l); localStorage.setItem('saans_lang', l) }
   function handleChangeSettings() {
     setPage('settings')
   }
@@ -112,7 +129,7 @@ export default function App() {
   if (!profile) {
     return (
       <div className="min-h-screen flex flex-col">
-        <Header hasProfile={false} />
+        <Header hasProfile={false} lang={lang} onLang={changeLang} />
         <main className="flex-1">
           <Onboarding onComplete={handleOnboardingComplete} />
         </main>
@@ -123,8 +140,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Header onChangeSettings={handleChangeSettings} hasProfile={true} />
-      <NavTabs current={page} onChange={setPage} />
+      <Header onChangeSettings={handleChangeSettings} hasProfile={true} lang={lang} onLang={changeLang} />
+      <NavTabs current={page} onChange={setPage} lang={lang} />
 
       <main className="flex-1">
         {page === 'dashboard' && (
@@ -133,8 +150,11 @@ export default function App() {
             aqi={aqi} aqiLoading={aqiLoading} aqiError={aqiError}
             weather={weather} weatherLoading={weatherLoading} weatherError={weatherError}
             advisory={advisory} advisoryLoading={advisoryLoading} advisoryError={advisoryError}
+            lang={lang} stale={stale} onRetry={() => fetchData(profile)}
           />
         )}
+        {page === 'map' && <MapPage profile={profile} lang={lang} onSelectCity={(city) => handleSettingsSave({ ...profile, city })} />}
+        {page === 'ask' && <AskPage profile={profile} aqi={aqi} weather={weather} lang={lang} />}
         {page === 'insights' && <Insights />}
         {page === 'activity' && <Activity currentCity={profile.city} />}
         {page === 'settings' && <Settings profile={profile} onSave={handleSettingsSave} />}

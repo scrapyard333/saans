@@ -40,7 +40,6 @@ function ChipGroup({ options, value, onChange, otherValue, onOtherChange }) {
 }
 
 export default function Onboarding({ onComplete, initial }) {
-  const [city, setCity] = useState(initial?.city || '')
   const [cityInput, setCityInput] = useState(initial?.city || '')
   const [role, setRole] = useState(initial?.role || '')
   const [roleOther, setRoleOther] = useState(initial?.roleOther || '')
@@ -78,13 +77,13 @@ export default function Onboarding({ onComplete, initial }) {
         <div>
           <div className="flex items-center justify-between mb-2">
             <label className="block text-sm font-semibold text-ink">Your city</label>
-            <LocateButton onDetected={(c) => { setCity(c); setCityInput(c) }} />
+            <LocateButton onDetected={(c) => { setCityInput(c) }} />
           </div>
           <input
             type="text"
             placeholder="Type any city in Pakistan..."
             value={cityInput}
-            onChange={(e) => { setCityInput(e.target.value); setCity(e.target.value) }}
+            onChange={(e) => setCityInput(e.target.value)}
             className="w-full px-4 py-2.5 rounded-xl border border-ink/10 text-sm focus:border-teal outline-none mb-2.5"
           />
           <div className="flex flex-wrap gap-2">
@@ -92,7 +91,7 @@ export default function Onboarding({ onComplete, initial }) {
               <button
                 key={c}
                 type="button"
-                onClick={() => { setCity(c); setCityInput(c) }}
+                onClick={() => { setCityInput(c) }}
                 className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all
                   ${cityInput === c
                     ? 'bg-teal-light text-teal-dark border-teal/40'

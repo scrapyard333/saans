@@ -1,14 +1,17 @@
-import { LayoutDashboard, BookOpen, NotebookText, SlidersHorizontal, Info } from 'lucide-react'
+import { LayoutDashboard, BookOpen, NotebookText, SlidersHorizontal, Info, Map, Bot } from 'lucide-react'
+import { t } from '../i18n'
 
 const TABS = [
-  { id: 'dashboard', label: 'Today', icon: LayoutDashboard },
-  { id: 'insights', label: 'Insights', icon: BookOpen },
-  { id: 'activity', label: 'Activity', icon: NotebookText },
-  { id: 'settings', label: 'Settings', icon: SlidersHorizontal },
-  { id: 'about', label: 'About', icon: Info },
+  { id: 'dashboard', label: 'today', icon: LayoutDashboard },
+  { id: 'map', label: 'map', icon: Map },
+  { id: 'ask', label: 'ask', icon: Bot },
+  { id: 'insights', label: 'insights', icon: BookOpen },
+  { id: 'activity', label: 'activity', icon: NotebookText },
+  { id: 'settings', label: 'settings', icon: SlidersHorizontal },
+  { id: 'about', label: 'about', icon: Info },
 ]
 
-export default function NavTabs({ current, onChange }) {
+export default function NavTabs({ current, onChange, lang = 'en' }) {
   return (
     <nav className="sticky top-[65px] z-10 bg-sand/95 backdrop-blur border-b border-ink/5">
       <div className="max-w-3xl mx-auto px-3 flex overflow-x-auto no-scrollbar">
@@ -25,7 +28,7 @@ export default function NavTabs({ current, onChange }) {
                   : 'border-transparent text-ink/45 hover:text-ink/70'}`}
             >
               <Icon className="w-4 h-4" />
-              {tab.label}
+              {t(lang, tab.label)}
             </button>
           )
         })}

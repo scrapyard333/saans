@@ -57,3 +57,66 @@ export const TONE_STYLES = {
   hazardous:       { bg: 'bg-danger-light',text: 'text-danger',     ring: 'ring-danger/50' },
   neutral:         { bg: 'bg-gray-100',    text: 'text-gray-500',   ring: 'ring-gray/20' },
 }
+
+// --- Personal Health Risk Score (0-100, higher = riskier) ---
+const ROLE_WEIGHT = { student: 6, office: 0, business: 2, doctor: 3, patient: 18, outdoor: 14, other: 0 }
+const LOCATION_WEIGHT = { home: -6, office: -4, school: 4, hospital: 2, market: 10, playground: 12, other: 0 }
+export function healthRiskScore({ aqi, feelsLikeC, roleId, locationId } = {}) {
+  if (aqi == null && feelsLikeC == null) return null
+  let score = 0
+  if (aqi != null) score += Math.min(60, (aqi / 300) * 60)
+  if (feelsLikeC != null) score += feelsLikeC <= 25 ? 0 : Math.min(28, (feelsLikeC - 25) * 1.4)
+  score += ROLE_WEIGHT[roleId] ?? 0
+  score += LOCATION_WEIGHT[locationId] ?? 0
+  score = Math.max(0, Math.min(100, Math.round(score)))
+  const band = score < 25 ? { label: 'Low', tone: 'good' }
+    : score < 50 ? { label: 'Moderate', tone: 'moderate' }
+    : score < 70 ? { label: 'High', tone: 'sensitive' }
+    : score < 85 ? { label: 'Very High', tone: 'unhealthy' }
+    : { label: 'Extreme', tone: 'hazardous' }
+  return { score, ...band }
+}
+
+export function protectionGuide({ aqi, feelsLikeC, roleId } = {}) {
+  const a = aqi ?? 0, f = feelsLikeC ?? 0
+  const mask = a <= 50 ? 'No mask needed' : a <= 100 ? 'Mask optional; sensitive people should wear one'
+    : a <= 200 ? 'Wear a well-fitted N95/KN95 outdoors' : 'N95/KN95 essential — avoid going out if possible'
+  const indoor = a <= 100 && f < 41 ? 'Outdoor activity is OK with normal care'
+    : a <= 200 && f < 48 ? 'Prefer indoors; keep outdoor time short'
+    : 'Stay indoors; keep windows closed, run a purifier/fan if available'
+  const schoolWork = a > 300 || f >= 48 ? 'Consider closing / working from home today'
+    : a > 200 || f >= 43 ? 'Shorten outdoor periods; move activities indoors'
+    : 'School/work can continue with precautions'
+  const hydration = f >= 41 ? 'Drink water every 20–30 minutes; watch for dizziness'
+    : f >= 35 ? 'Carry water and drink regularly' : 'Normal hydration'
+  const vulnerable = roleId === 'patient' ? 'Keep medicines handy; consult your doctor if symptoms worsen.' : null
+  return { mask, indoor, schoolWork, hydration, vulnerable }
+}
+
+export function fallbackAdvisory({ city, aqi, feelsLikeC, role, location } = {}) {
+  const a = aqi, f = feelsLikeC
+  const recs = []
+  if (a != null && a > 200) recs.push({ icon: 'ShieldCheck', text: `Air in ${city || 'your city'} is very unhealthy. Stay indoors, keep windows closed and wear an N95 if you must go out.` })
+  else if (a != null && a > 100) recs.push({ icon: 'ShieldCheck', text: 'Wear a well-fitted mask outdoors and keep outdoor time short, especially if you are sensitive.' })
+  else if (a != null) recs.push({ icon: 'Wind', text: 'Air quality is acceptable today. Normal outdoor activity is fine.' })
+  else recs.push({ icon: 'AlertTriangle', text: 'Live air data is unavailable right now — check again shortly and take normal precautions.' })
+  if (f != null && f >= 43) recs.push({ icon: 'ThermometerSun', text: 'Extreme heat: avoid midday sun, rest in shade and drink water every 20–30 minutes.' })
+  else if (f != null && f >= 35) recs.push({ icon: 'Droplets', text: 'It feels hot — carry water, wear light clothing and take shade breaks.' })
+  recs.push({ icon: 'Home', text: `Plan your time at ${location || 'your location'} around the cleanest, coolest hours (early morning/evening).` })
+  if (role && /patient|vulnerable/i.test(role)) recs.push({ icon: 'HeartPulse', text: 'Keep your medicines handy and consult a doctor if breathing feels harder than usual.' })
+  return {
+    seasonNote: 'Instant safety guidance based on today’s live readings.',
+    combinedRiskNote: a != null && a > 150 && f != null && f >= 41 ? 'Heat and pollution together are extra stressful — take both seriously today.' : '',
+    recommendations: recs.slice(0, 4),
+    source: 'fallback',
+  }
+}
+
+export function bestTimeSlots(slots = [], aqi) {
+  return slots.map(s => {
+    const heatPenalty = s.feelsLikeC == null ? 0 : Math.max(0, (s.feelsLikeC - 28) * 3)
+    const rainPenalty = (s.pop ?? 0) * 20
+    const aqiPenalty = aqi == null ? 0 : Math.min(40, aqi / 8)
+    return { ...s, score: Math.max(0, Math.round(100 - heatPenalty - rainPenalty - aqiPenalty)) }
+  }).sort((x, y) => y.score - x.score)
+}

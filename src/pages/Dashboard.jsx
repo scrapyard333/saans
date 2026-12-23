@@ -5,8 +5,9 @@ import EmergencyBanner from '../components/EmergencyBanner'
 import AdvisoryCard from '../components/AdvisoryCard'
 import CommunityReports from '../components/CommunityReports'
 import QuickCheck from '../components/QuickCheck'
+import { RiskScoreCard, ProtectionCard, BestTimeCard } from '../components/WowCards'
 
-export default function Dashboard({ profile, aqi, aqiLoading, aqiError, weather, weatherLoading, weatherError, advisory, advisoryLoading, advisoryError }) {
+export default function Dashboard({ profile, aqi, aqiLoading, aqiError, weather, weatherLoading, weatherError, advisory, advisoryLoading, advisoryError, lang = 'en', stale, onRetry }) {
   const dateLabel = new Date().toLocaleDateString('en-US', {
     weekday: 'long', month: 'long', day: 'numeric',
   })
@@ -25,9 +26,13 @@ export default function Dashboard({ profile, aqi, aqiLoading, aqiError, weather,
         />
       </div>
 
+      {stale && <p className="text-xs text-amber-700 bg-amber-light rounded-xl px-4 py-2.5">You appear offline — showing last saved data for {profile.city}.</p>}
+      <RiskScoreCard aqi={aqi} feelsLikeC={weather?.feelsLikeC} profile={profile} lang={lang} />
       <EmergencyBanner aqi={aqi} feelsLikeC={weather?.feelsLikeC} />
+      <ProtectionCard aqi={aqi} feelsLikeC={weather?.feelsLikeC} profile={profile} lang={lang} />
+      <BestTimeCard city={profile.city} aqi={aqi} lang={lang} />
 
-      <AdvisoryCard advisory={advisory} loading={advisoryLoading} error={advisoryError} profile={profile} />
+      <AdvisoryCard advisory={advisory} loading={advisoryLoading} error={advisoryError} profile={profile} lang={lang} onRetry={onRetry} aqi={aqi} feelsLikeC={weather?.feelsLikeC} />
       <CommunityReports city={profile.city} />
       <QuickCheck profile={profile} />
     </div>
