@@ -114,9 +114,14 @@ export function fallbackAdvisory({ city, aqi, feelsLikeC, role, location } = {})
 
 export function bestTimeSlots(slots = [], aqi) {
   return slots.map(s => {
-    const heatPenalty = s.feelsLikeC == null ? 0 : Math.max(0, (s.feelsLikeC - 28) * 3)
-    const rainPenalty = (s.pop ?? 0) * 20
-    const aqiPenalty = aqi == null ? 0 : Math.min(40, aqi / 8)
-    return { ...s, score: Math.max(0, Math.round(100 - heatPenalty - rainPenalty - aqiPenalty)) }
+    const hour = s.time ? new Date(String(s.time).replace(' ', 'T')).getHours() : 12
+    const heatPenalty = s.feelsLikeC == null ? 0 : Math.max(0, (s.feelsLikeC - 26) * 2.6) + Math.max(0, (18 - s.feelsLikeC) * 0.8)
+    const rainPenalty = (s.pop ?? 0) * 26 + (/rain|storm|drizzle/i.test(s.condition || '') ? 10 : 0)
+    const humidityPenalty = s.humidity == null ? 0 : Math.max(0, (s.humidity - 65) * 0.25)
+    const windBonus = s.windKmh == null ? 0 : Math.min(8, s.windKmh * 0.35) // breeze disperses pollution
+    const aqiPenalty = aqi == null ? 0 : Math.min(38, aqi / 8)
+    const hourPenalty = hour >= 11 && hour <= 16 ? 12 : hour >= 5 && hour <= 8 ? -6 : hour >= 18 && hour <= 21 ? -4 : hour < 5 ? 6 : 0
+    const score = Math.max(0, Math.min(100, Math.round(100 - heatPenalty - rainPenalty - humidityPenalty - aqiPenalty - hourPenalty + windBonus)))
+    return { ...s, score }
   }).sort((x, y) => y.score - x.score)
 }

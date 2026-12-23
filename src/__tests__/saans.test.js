@@ -26,3 +26,10 @@ describe('best time', () => {
     expect(ranked[0].time).toBe('b')
   })
 })
+
+describe('best time varied scoring', () => {
+  it('morning beats midday at same temp', () => {
+    const ranked = bestTimeSlots([{ time: '2026-12-24 13:00:00', feelsLikeC: 30, pop: 0 }, { time: '2026-12-24 06:00:00', feelsLikeC: 30, pop: 0 }], 60)
+    expect(ranked[0].time).toContain('06:00'); expect(ranked[0].score).not.toBe(ranked[1].score)
+  })
+})

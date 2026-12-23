@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 html, body {
-  background-color: #FAF9F6;
+  background: linear-gradient(180deg,#EAF6F3 0%,#F4FAF8 320px,#FAF9F6 720px); min-height:100vh;
   color: #0B2027;
   font-family: 'Inter', sans-serif;
 }

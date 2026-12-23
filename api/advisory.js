@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   if (!input.city || !input.role || !input.location || (input.aqi == null && input.feelsLikeC == null))
     return res.status(400).json({ error: 'Missing or invalid fields.' })
   const fallback = fallbackAdvisory(input)
-  const text = await callGemini({ system: SYSTEM, user: JSON.stringify(input) })
+  const text = await callGemini({ system: SYSTEM, user: JSON.stringify(input), timeoutMs: 7000 })
   if (text) {
     try { const valid = validateAdvisory(JSON.parse(text)); if (valid) return res.status(200).json(valid) } catch { /* fallback below */ }
   }

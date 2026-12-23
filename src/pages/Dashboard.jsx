@@ -14,7 +14,7 @@ export default function Dashboard({ profile, aqi, aqiLoading, aqiError, weather,
 
   return (
     <div className="max-w-3xl mx-auto px-5 py-8 space-y-5 animate-fadeUp">
-      <Hero city={profile.city} dateLabel={dateLabel} />
+      <Hero city={profile.city} dateLabel={dateLabel} aqi={aqi} lang={lang} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <RiskBadge aqi={aqi} loading={aqiLoading} error={aqiError} />
