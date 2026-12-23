@@ -3,9 +3,36 @@
 @tailwind utilities;
 
 html, body {
-  background: linear-gradient(180deg,#EAF6F3 0%,#F4FAF8 320px,#FAF9F6 720px); min-height:100vh;
+  /* Full-page climate theme: deep teal sky -> mist -> warm sand, fixed so
+     every page (dashboard, map, ask, insights, settings) sits in it. */
+  background:
+    radial-gradient(1100px 520px at 85% -10%, rgba(245,158,11,.28), transparent 60%),
+    radial-gradient(900px 600px at -10% 0%, rgba(20,184,166,.35), transparent 55%),
+    linear-gradient(180deg,#07332F 0%,#0B5A54 240px,#EAF6F3 560px,#FAF3E3 100%);
+  background-attachment: fixed;
+  min-height:100vh;
   color: #0B2027;
   font-family: 'Inter', sans-serif;
+}
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(420px 220px at 12% 18%, rgba(167,215,197,.35), transparent 70%),
+    radial-gradient(520px 260px at 88% 42%, rgba(245,158,11,.16), transparent 70%),
+    radial-gradient(460px 240px at 50% 92%, rgba(15,118,110,.18), transparent 70%);
+}
+#root { position: relative; z-index: 1; }
+/* Glass cards everywhere, not just the dashboard. */
+[class*="bg-white"] {
+  background-color: rgba(255,255,255,.86) !important;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-color: rgba(255,255,255,.65) !important;
+  box-shadow: 0 12px 32px rgba(7,51,47,.10);
+}
+header[class*="bg-sand"], nav[class*="bg-sand"] {
+  background-color: rgba(7,51,47,.82) !important;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(255,255,255,.14) !important; color: #fff;
 }
 
 h1, h2, h3, .font-display {

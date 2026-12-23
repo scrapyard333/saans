@@ -24,8 +24,8 @@ export default function NavTabs({ current, onChange, lang = 'en' }) {
               onClick={() => onChange(tab.id)}
               className={`flex items-center gap-1.5 px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors
                 ${active
-                  ? 'border-teal text-teal-dark'
-                  : 'border-transparent text-ink/45 hover:text-ink/70'}`}
+                  ? 'border-amber text-white'
+                  : 'border-transparent text-teal-100/60 hover:text-white'}`}
             >
               <Icon className="w-4 h-4" />
               {t(lang, tab.label)}

@@ -22,7 +22,7 @@ export default function AskPage({ profile, aqi, weather, lang }) {
       const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
         body: JSON.stringify({ question, history, lang, city: profile.city, aqi, aqiCategory: classifyAqi(aqi).label, tempC: weather?.tempC, feelsLikeC: weather?.feelsLikeC, humidity: weather?.humidity, condition: weather?.condition, windKmh: weather?.windKmh, role: profile.roleLabel, location: profile.locationLabel, riskScore: risk?.score, forecast: forecast.slice(0, 8) }) }).finally(() => clearTimeout(timer))
       const d = await r.json()
-      setMsgs(m => [...m, { from: 'bot', text: d.answer || d.error || 'Sorry, please try again.', source: d.source }])
+      setMsgs(m => [...m, { from: 'bot', text: d.answer || d.error || 'Sorry, please try again.', source: d.source, reason: d.meta?.reason }])
       setFollowUps(d.followUps || [])
     } catch { setMsgs(m => [...m, { from: 'bot', text: lang === 'ur' ? 'کنکشن میں دیر ہو گئی، دوبارہ کوشش کریں۔' : 'That took too long — please ask again.' }]) }
     setBusy(false)
@@ -65,7 +65,7 @@ export default function AskPage({ profile, aqi, weather, lang }) {
             <p className="whitespace-pre-wrap">{m.text}</p>
             {m.from === 'bot' && <div className="flex items-center gap-2 mt-2">
               <button onClick={() => speak(m.text)} className="flex items-center gap-1 text-[11px] font-semibold text-teal-dark bg-teal-light px-2 py-1 rounded-full"><Volume2 className="w-3 h-3" />{t(lang, 'listen')}</button>
-              {m.source && <span className="text-[10px] text-ink/35 flex items-center gap-0.5"><Sparkles className="w-3 h-3" />{m.source === 'ai' ? 'SAANS AI' : 'instant'}</span>}
+              {m.source && <span className="text-[10px] text-ink/35 flex items-center gap-0.5"><Sparkles className="w-3 h-3" />{m.source === 'ai' ? 'SAANS AI' : 'instant'}{m.source !== 'ai' && m.reason ? ` · ${m.reason}` : ''}</span>}
             </div>}
           </div>))}
         {busy && <div className="max-w-[60%] bg-white border border-ink/5 rounded-3xl rounded-bl-md px-4 py-3 text-sm text-ink/50 shadow-sm"><span className="animate-pulse">{t(lang, 'thinking')}</span><span className="inline-flex gap-1 ml-2"><span className="w-1.5 h-1.5 rounded-full bg-teal animate-bounce" /><span className="w-1.5 h-1.5 rounded-full bg-teal animate-bounce [animation-delay:120ms]" /><span className="w-1.5 h-1.5 rounded-full bg-teal animate-bounce [animation-delay:240ms]" /></span></div>}

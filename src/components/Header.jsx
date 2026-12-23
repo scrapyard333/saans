@@ -10,17 +10,17 @@ export default function Header({ onChangeSettings, hasProfile, lang = 'en', onLa
             <Wind className="w-5 h-5 text-white" strokeWidth={2.5} />
           </div>
           <div className="flex flex-col leading-none">
-            <span className="font-display font-bold text-lg text-ink">Saans</span>
-            <span className="text-[11px] text-ink/50">breathe smart</span>
+            <span className="font-display font-bold text-lg text-white">Saans</span>
+            <span className="text-[11px] text-teal-100/70">breathe smart</span>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <button onClick={() => onLang?.(lang === 'en' ? 'ur' : 'en')} className="text-sm font-semibold text-teal-dark px-3 py-1.5 rounded-full border border-teal/30 hover:bg-teal-light" aria-label="Toggle language">{lang === 'en' ? 'اردو' : 'English'}</button>
+          <button onClick={() => onLang?.(lang === 'en' ? 'ur' : 'en')} className="text-sm font-semibold text-teal-100 px-3 py-1.5 rounded-full border border-white/30 hover:bg-white/10" aria-label="Toggle language">{lang === 'en' ? 'اردو' : 'English'}</button>
         {hasProfile && (
           <button
             onClick={onChangeSettings}
-            className="text-sm font-medium text-teal hover:text-teal-dark transition-colors px-3 py-1.5 rounded-full border border-teal/30 hover:bg-teal-light"
+            className="text-sm font-medium text-teal-100 hover:text-white transition-colors px-3 py-1.5 rounded-full border border-white/30 hover:bg-white/10"
           >
             {t(lang, 'changeDetails')}
           </button>

@@ -62,7 +62,9 @@ export const TONE_STYLES = {
 const ROLE_WEIGHT = { student: 6, office: 0, business: 2, doctor: 3, patient: 18, outdoor: 14, other: 0 }
 const LOCATION_WEIGHT = { home: -6, office: -4, school: 4, hospital: 2, market: 10, playground: 12, other: 0 }
 export function healthRiskScore({ aqi, feelsLikeC, roleId, locationId } = {}) {
+  if (aqi != null && !(Number.isFinite(aqi) && aqi >= 1)) aqi = null
   if (aqi == null && feelsLikeC == null) return null
+  const estimated = aqi == null || feelsLikeC == null
   let score = 0
   if (aqi != null) score += Math.min(60, (aqi / 300) * 60)
   if (feelsLikeC != null) score += feelsLikeC <= 25 ? 0 : Math.min(28, (feelsLikeC - 25) * 1.4)
@@ -74,21 +76,25 @@ export function healthRiskScore({ aqi, feelsLikeC, roleId, locationId } = {}) {
     : score < 70 ? { label: 'High', tone: 'sensitive' }
     : score < 85 ? { label: 'Very High', tone: 'unhealthy' }
     : { label: 'Extreme', tone: 'hazardous' }
-  return { score, ...band }
+  return { score, ...band, estimated }
 }
 
 export function protectionGuide({ aqi, feelsLikeC, roleId } = {}) {
-  const a = aqi ?? 0, f = feelsLikeC ?? 0
-  const mask = a <= 50 ? 'No mask needed' : a <= 100 ? 'Mask optional; sensitive people should wear one'
+  const a = (aqi != null && Number.isFinite(aqi) && aqi >= 1) ? aqi : null, f = feelsLikeC ?? null
+  // Missing AQI is unknown, never "no mask / acceptable": precaution wording.
+  const mask = a == null ? 'Live AQI unknown — precaution: sensitive people, children and elders should wear a mask outdoors'
+    : a <= 50 ? 'No mask needed' : a <= 100 ? 'Mask optional; sensitive people should wear one'
     : a <= 200 ? 'Wear a well-fitted N95/KN95 outdoors' : 'N95/KN95 essential — avoid going out if possible'
-  const indoor = a <= 100 && f < 41 ? 'Outdoor activity is OK with normal care'
-    : a <= 200 && f < 48 ? 'Prefer indoors; keep outdoor time short'
+  const indoor = a == null ? 'AQI unknown — keep outdoor time moderate until a live reading returns'
+    : a <= 100 && (f == null || f < 41) ? 'Outdoor activity is OK with normal care'
+    : a <= 200 && (f == null || f < 48) ? 'Prefer indoors; keep outdoor time short'
     : 'Stay indoors; keep windows closed, run a purifier/fan if available'
-  const schoolWork = a > 300 || f >= 48 ? 'Consider closing / working from home today'
-    : a > 200 || f >= 43 ? 'Shorten outdoor periods; move activities indoors'
+  const schoolWork = (a != null && a > 300) || (f != null && f >= 48) ? 'Consider closing / working from home today'
+    : (a != null && a > 200) || (f != null && f >= 43) ? 'Shorten outdoor periods; move activities indoors'
+    : a == null ? 'School/work can continue, but check AQI again before outdoor periods'
     : 'School/work can continue with precautions'
-  const hydration = f >= 41 ? 'Drink water every 20–30 minutes; watch for dizziness'
-    : f >= 35 ? 'Carry water and drink regularly' : 'Normal hydration'
+  const hydration = f != null && f >= 41 ? 'Drink water every 20–30 minutes; watch for dizziness'
+    : f != null && f >= 35 ? 'Carry water and drink regularly' : 'Normal hydration'
   const vulnerable = roleId === 'patient' ? 'Keep medicines handy; consult your doctor if symptoms worsen.' : null
   return { mask, indoor, schoolWork, hydration, vulnerable }
 }
@@ -99,7 +105,7 @@ export function fallbackAdvisory({ city, aqi, feelsLikeC, role, location } = {})
   if (a != null && a > 200) recs.push({ icon: 'ShieldCheck', text: `Air in ${city || 'your city'} is very unhealthy. Stay indoors, keep windows closed and wear an N95 if you must go out.` })
   else if (a != null && a > 100) recs.push({ icon: 'ShieldCheck', text: 'Wear a well-fitted mask outdoors and keep outdoor time short, especially if you are sensitive.' })
   else if (a != null) recs.push({ icon: 'Wind', text: 'Air quality is acceptable today. Normal outdoor activity is fine.' })
-  else recs.push({ icon: 'AlertTriangle', text: 'Live air data is unavailable right now — check again shortly and take normal precautions.' })
+  else recs.push({ icon: 'AlertTriangle', text: 'Live AQI is unavailable right now, so the air cannot be called safe. Precaution: sensitive people, children and elders should wear a mask outdoors and keep outdoor time moderate until a reading returns.' })
   if (f != null && f >= 43) recs.push({ icon: 'ThermometerSun', text: 'Extreme heat: avoid midday sun, rest in shade and drink water every 20–30 minutes.' })
   else if (f != null && f >= 35) recs.push({ icon: 'Droplets', text: 'It feels hot — carry water, wear light clothing and take shade breaks.' })
   recs.push({ icon: 'Home', text: `Plan your time at ${location || 'your location'} around the cleanest, coolest hours (early morning/evening).` })

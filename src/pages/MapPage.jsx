@@ -20,7 +20,7 @@ export default function MapPage({ profile, onSelectCity, lang }) {
             <button onClick={() => onSelectCity(c.city)} className="text-left w-full">
               <p className="font-display font-bold">{c.city}</p>
               <p className="text-3xl font-display font-extrabold mt-1">{c.aqi ?? '—'}</p>
-              <p className="text-xs text-white/80">{c.aqi == null ? t(lang, 'unknown') : classifyAqi(c.aqi).label}</p>{c.station && <p className="text-[10px] text-white/60 truncate">{c.station}</p>}
+              <p className="text-xs text-white/80">{c.aqi == null ? t(lang, 'unknown') : classifyAqi(c.aqi).label}</p>{c.station && <p className="text-[10px] text-white/60 truncate">{c.station}{c.distanceKm != null ? ` · ${c.distanceKm} km` : ''}</p>}
             </button>
             <label className="flex items-center gap-1.5 text-xs mt-3 cursor-pointer"><input type="checkbox" checked={compare.includes(c.city)} onChange={() => toggle(c.city)} className="accent-white" />{t(lang, 'compare')}</label>
           </div>) })}

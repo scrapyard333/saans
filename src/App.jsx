@@ -55,7 +55,7 @@ export default function App() {
 
     let aqiValue = null
     if (aqiResult.status === 'fulfilled' && aqiResult.value.ok) {
-      aqiValue = aqiResult.value.d.aqi
+      aqiValue = Number.isFinite(Number(aqiResult.value.d.aqi)) && Number(aqiResult.value.d.aqi) >= 1 ? Number(aqiResult.value.d.aqi) : null
       setAqi(aqiValue)
     } else {
       setAqiError(aqiResult.value?.d?.error || 'Could not load air quality data.')

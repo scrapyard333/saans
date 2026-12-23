@@ -36,7 +36,7 @@ export default function QuickCheck({ profile }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           city,
-          aqi: aqiValue ?? 0,
+          aqi: aqiValue ?? null,
           aqiCategory,
           tempC: weatherData?.tempC ?? null,
           feelsLikeC: weatherData?.feelsLikeC ?? null,

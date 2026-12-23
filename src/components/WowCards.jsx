@@ -13,7 +13,7 @@ export function RiskScoreCard({ aqi, feelsLikeC, profile, lang }) {
         <div>
           <h3 className="font-display font-bold">{t(lang, 'riskScore')}</h3>
           <p className="text-white/60 text-xs mt-1">{profile.roleLabel} · {profile.locationLabel} · {profile.city}</p>
-          <p className="mt-3 text-2xl font-display font-extrabold" style={{ color }}>{r.label} {lang === 'ur' ? 'خطرہ' : 'risk'}</p>
+          <p className="mt-3 text-2xl font-display font-extrabold" style={{ color }}>{r.label} {lang === 'ur' ? 'خطرہ' : 'risk'}{r.estimated ? <span className="text-xs font-semibold text-amber-300"> · {lang === 'ur' ? 'اندازہ — لائیو AQI دستیاب نہیں' : 'estimate — live AQI unavailable'}</span> : null}</p>
         </div>
         <div className="relative w-28 h-28 shrink-0">
           <svg viewBox="0 0 100 100" className="w-28 h-28 -rotate-90"><circle cx="50" cy="50" r="42" fill="none" stroke="#ffffff22" strokeWidth="10"/><circle cx="50" cy="50" r="42" fill="none" stroke={color} strokeWidth="10" strokeLinecap="round" strokeDasharray={`${r.score * 2.64} 264`}/></svg>
